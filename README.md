@@ -20,11 +20,11 @@ Use Node.js 22 or later.
 ```bash
 pnpm install
 vercel link       # pick the existing Vercel project connected to your Raindrop resource
-vercel env pull   # writes RAINDROP_WRITE_KEY, RAINDROP_PROJECT_ID and VERCEL_OIDC_TOKEN to .env.local
+vercel env pull   # writes VERCEL_OIDC_TOKEN and the project's Development variables to .env.local
 pnpm dev
 ```
 
-Without the Vercel CLI, copy `.env.example` to `.env.local` and fill in the values, including an `AI_GATEWAY_API_KEY`. The app runs without `RAINDROP_WRITE_KEY`; it just sends nothing.
+The Raindrop variables are included only if the Raindrop resource is connected to the project's Development environment. Without the Vercel CLI, copy `.env.example` to `.env.local` and fill in the values, including an `AI_GATEWAY_API_KEY`. The app runs without `RAINDROP_WRITE_KEY`; it just sends nothing.
 
 ## How it works
 
