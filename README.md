@@ -9,7 +9,7 @@ It uses the Raindrop SDK (`@raindrop-ai/ai-sdk`), so it works on every Vercel pl
 ## Deploy
 
 1. Click **Deploy with Vercel**. Vercel copies this repository to your Git account and asks you to install Raindrop from the Vercel Marketplace, or to pick your existing Raindrop resource.
-2. Raindrop adds `RAINDROP_WRITE_KEY` and `RAINDROP_PROJECT_ID` to the project. AI Gateway authenticates with the project's OIDC token, so no model API key is needed.
+2. Raindrop adds `RAINDROP_PROJECT_ID` to the project, and `RAINDROP_WRITE_KEY` unless the resource accepts short-lived tokens only. The deployed app authenticates to Raindrop with short-lived tokens that Vercel issues for your resource, using `RAINDROP_WRITE_KEY` whenever Vercel can't issue one, and to AI Gateway with the project's OIDC token, so it needs no model API key.
 3. Open the deployed app and send a message. AI Gateway needs a payment method on your Vercel team before it serves requests, even on its free tier. If the chat fails, add one under **AI Gateway** in the Vercel dashboard.
 4. In the Vercel dashboard, open **Integrations → Raindrop** and click **Open in Raindrop**. The conversation appears as an event within a few seconds.
 
@@ -24,11 +24,11 @@ vercel env pull   # writes VERCEL_OIDC_TOKEN and the project's Development varia
 pnpm dev
 ```
 
-The Raindrop variables are included only if the Raindrop resource is connected to the project's Development environment. Without the Vercel CLI, copy `.env.example` to `.env.local` and fill in the values, including an `AI_GATEWAY_API_KEY`. The app runs without `RAINDROP_WRITE_KEY`; it just sends nothing.
+With the pulled `VERCEL_OIDC_TOKEN`, the app gets Raindrop tokens the same way it does on Vercel, as long as the Raindrop resource is connected to the project's Development environment. A resource that accepts tokens only has no `RAINDROP_WRITE_KEY`, so run it this way. Without the Vercel CLI, copy `.env.example` to `.env.local` and fill in the values, including `RAINDROP_WRITE_KEY` and an `AI_GATEWAY_API_KEY`. Without a Vercel token or `RAINDROP_WRITE_KEY`, the app still runs; it just sends nothing to Raindrop.
 
 ## How it works
 
-- `lib/raindrop.ts` registers Raindrop with the AI SDK once: `registerTelemetry(raindrop())`. It reads `RAINDROP_WRITE_KEY` and `RAINDROP_PROJECT_ID`.
+- `lib/raindrop.ts` registers Raindrop with the AI SDK once: `registerTelemetry(raindrop({ writeKey }))`. On Vercel deployments (where Vercel sets `VERCEL` while the project's **Enable access to System Environment Variables** setting is on) and in local runs with a pulled `VERCEL_OIDC_TOKEN`, `writeKey` is `vercelToken`, which calls `getIntegrationToken("raindrop")` from `@vercel/integrations`. That uses the project's OIDC token to get a short-lived token for the Raindrop resource connected to the project and caches it until shortly before it expires. When Vercel can't issue a token and `RAINDROP_WRITE_KEY` is set, `vercelToken` logs a warning and uses the key for 5 minutes, then tries the token again. Off Vercel, `writeKey` is `RAINDROP_WRITE_KEY`. `RAINDROP_PROJECT_ID` names the Raindrop project. If you connected the resource with a custom environment variable prefix, change `vercelToken` to call `getIntegrationToken("raindrop/PREFIX")` and read `PREFIX_RAINDROP_WRITE_KEY`, and pass the prefixed key and `PREFIX_RAINDROP_PROJECT_ID` to `raindrop()`.
 - `app/api/chat/route.ts` passes the user id and chat id to `streamText` in `runtimeContext` and lists them in `telemetry.includeRuntimeContext`, which is how they reach Raindrop. Raindrop records an event only when a call has a user id.
 - `lib/user.ts` gives each browser a random id in a cookie. In your own app, use your signed-in user's id instead.
 - `after(() => telemetry.flush())` sends buffered data after the response finishes, before the function stops.
