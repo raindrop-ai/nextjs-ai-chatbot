@@ -12,8 +12,8 @@ importers:
         specifier: 4.0.187
         version: 4.0.187(react@19.3.1)(zod@4.6.7)
       '@raindrop-ai/ai-sdk':
-        specifier: 0.3.17
-        version: 0.3.17(ai@7.0.182(zod@4.6.7))
+        specifier: 0.3.18
+        version: 0.3.18(ai@7.0.182(zod@4.6.7))
       '@vercel/integrations':
         specifier: 0.1.6
         version: 0.1.6
@@ -478,8 +478,8 @@ packages:
     resolution: {integrity: sha512-nn5ozdjYQpUCZlWGuxcJY/KpxkWQs4DcbMCmKojjyrYDEAGy4Ce19NN4v5MduafTwJlbKc99UA8YhSVqq9yPZA==}
     engines: {node: '>=12.4.0'}
 
-  '@raindrop-ai/ai-sdk@0.3.17':
-    resolution: {integrity: sha512-RksPyXeVCvOr//rZtSHQowT7EQ5oYX1J9LXV40g26T2tkxJf8qzZoeQUwZVcc+OqcKPyNsxHPIB8+RyVSVbIiA==}
+  '@raindrop-ai/ai-sdk@0.3.18':
+    resolution: {integrity: sha512-SwZkksI4wVaeePTzawkn9F576D4rk2CNbIdjpdQL7Y0A+9Uwb/VfpTtsEgNyDDFZKiOCHE248NUo22RgwtQqOw==}
     peerDependencies:
       ai: '>=4 <8'
 
@@ -2531,7 +2531,7 @@ snapshots:
 
   '@nolyfill/is-core-module@1.0.39': {}
 
-  '@raindrop-ai/ai-sdk@0.3.17(ai@7.0.182(zod@4.6.7))':
+  '@raindrop-ai/ai-sdk@0.3.18(ai@7.0.182(zod@4.6.7))':
     dependencies:
       ai: 7.0.182(zod@4.6.7)
 
